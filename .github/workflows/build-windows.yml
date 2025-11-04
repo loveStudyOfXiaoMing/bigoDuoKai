@@ -1,0 +1,39 @@
+name: Build Windows Executable
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:  # 允许手动触发
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pyinstaller
+    
+    - name: Build executable
+      shell: cmd
+      run: |
+        pyinstaller --name=BIGO直播多开工具 --windowed --onefile --add-data="requirements.txt;." --add-data="stream_extractor.py;." --add-data="selenium_extractor.py;." --exclude-module=PyQt5.QtWebEngineWidgets --exclude-module=PyQt5.QtWebEngineCore --exclude-module=PyQt5.QtWebEngine --hidden-import=PyQt5.QtWidgets --hidden-import=PyQt5.QtCore --hidden-import=PyQt5.QtGui --hidden-import=selenium --hidden-import=webdriver_manager --hidden-import=vlc --hidden-import=requests --collect-all=PyQt5 --collect-all=selenium start_vlc.py
+    
+    - name: Upload artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: BIGO直播多开工具-windows-exe
+        path: dist/BIGO直播多开工具.exe
+        retention-days: 30
